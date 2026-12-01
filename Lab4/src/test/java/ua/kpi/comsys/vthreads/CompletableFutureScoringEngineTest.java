@@ -19,8 +19,6 @@ class CompletableFutureScoringEngineTest {
 
     @Test
     void asyncEvaluationDoesNotBlockCaller() throws Exception {
-        // Агентство відповідає лише після відкриття «засувки», тож якби evaluateRequestAsync
-        // чекав на результат, тест зависнув би, а не просто сповільнився.
         CountDownLatch release = new CountDownLatch(1);
         CreditAgency gated = new CreditAgency() {
             @Override

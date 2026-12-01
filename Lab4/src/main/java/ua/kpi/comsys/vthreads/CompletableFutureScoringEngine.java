@@ -7,14 +7,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 
-/**
- * Модель 2: асинхронні ланцюжки {@link CompletableFuture} на окремому обмеженому пулі
- * платформних потоків.
- *
- * <p>Виклики агентств стартують через {@code supplyAsync} і поєднуються через {@code allOf}.
- * Ланцюжок не блокує потік клієнта, але самі агентства блокуючі, тож кожен виклик
- * усе одно займає потік ОС із пулу.
- */
 public final class CompletableFutureScoringEngine extends AbstractScoringEngine {
 
     public static final int DEFAULT_POOL_SIZE = 200;
@@ -41,11 +33,6 @@ public final class CompletableFutureScoringEngine extends AbstractScoringEngine 
         return "CompletableFuture(" + poolSize + ")";
     }
 
-    /**
-     * Неблокуючий варіант {@link #evaluateRequest}. Валідація виконується одразу
-     * (кидає {@link IllegalArgumentException}), збої агентств завершують future
-     * з {@link ScoringServiceException}.
-     */
     public CompletableFuture<ScoringVerdict> evaluateRequestAsync(CreditRequest request) {
         CreditRequestValidator.validate(request);
         long start = System.nanoTime();
@@ -77,7 +64,6 @@ public final class CompletableFutureScoringEngine extends AbstractScoringEngine 
         }
 
         CompletableFuture<Void> all = CompletableFuture.allOf(calls.toArray(CompletableFuture[]::new));
-        // allOf чекає на всі виклики навіть після збою одного; завершуємо його одразу при першій помилці.
         calls.forEach(call -> call.whenComplete((score, failure) -> {
             if (failure != null) {
                 all.completeExceptionally(failure);

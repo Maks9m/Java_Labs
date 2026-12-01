@@ -6,10 +6,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
 
-/**
- * Генерує валідні заявки для навантажувального тесту. Заявки створюються заздалегідь,
- * щоб їх генерація не потрапляла у виміряний час.
- */
 public final class CreditRequestGenerator {
 
     private final Random random;

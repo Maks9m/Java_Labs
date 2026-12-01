@@ -4,11 +4,6 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Параметри бенчмарку. Значення за замовчуванням відповідають умові лабораторної:
- * 1 000 запитів розігріву, 10 000 запитів заміру, затримка агентств 300–700 мс,
- * пул класичної моделі на 10 потоків.
- */
 public record BenchmarkConfig(
         int warmupRequests,
         int measuredRequests,
@@ -55,12 +50,6 @@ public record BenchmarkConfig(
                 List.of(Approach.values()), 42L);
     }
 
-    /**
-     * Розбирає аргументи командного рядка {@code --key=value}. {@code --quick} застосовується
-     * першим, тож інші аргументи можуть його уточнити.
-     *
-     * @throws IllegalArgumentException для невідомого або некоректного аргументу
-     */
     public static BenchmarkConfig parse(String... args) {
         boolean quick = Arrays.asList(args).contains("--quick");
         int warmup = quick ? 100 : 1_000;

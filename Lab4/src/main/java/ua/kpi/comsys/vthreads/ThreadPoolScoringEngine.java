@@ -5,12 +5,6 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Модель 1: класичний {@link ThreadPoolExecutor} з фіксованою кількістю платформних потоків ОС.
- *
- * <p>Кожен виклик агентства займає потік пулу на весь час блокуючого I/O, тож пропускна
- * здатність обмежена розміром пулу: зайві задачі чекають у черзі.
- */
 public final class ThreadPoolScoringEngine extends AbstractScoringEngine {
 
     public static final int DEFAULT_POOL_SIZE = 10;

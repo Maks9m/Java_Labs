@@ -3,9 +3,6 @@ package ua.kpi.comsys.vthreads;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Три моделі виконання, що порівнюються в бенчмарку.
- */
 public enum Approach {
 
     THREAD_POOL("tp") {

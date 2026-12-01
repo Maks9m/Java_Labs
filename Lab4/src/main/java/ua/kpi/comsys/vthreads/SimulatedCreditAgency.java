@@ -6,15 +6,6 @@ import java.net.SocketTimeoutException;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Імітація агентства з блокуючою затримкою ({@link Thread#sleep}), випадковим рейтингом
- * у межах [300, 850] та керованою ймовірністю збоїв.
- *
- * <p>Збій із ймовірністю {@code failureRate} буває двох видів порівну: швидка відмова
- * з'єднання ({@link ConnectException}) або зависання до тайм-ауту читання
- * ({@link SocketTimeoutException}). Тайм-аут обробляє саме агентство, як це робить
- * HTTP-клієнт, тож час очікування в черзі пулу на нього не впливає.
- */
 public final class SimulatedCreditAgency implements CreditAgency {
 
     private final String name;

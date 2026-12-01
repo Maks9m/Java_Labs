@@ -3,10 +3,6 @@ package ua.kpi.comsys.vthreads;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Кроки 3–4: обчислення фінального бала, перевірка стоп-факторів і формування вердикту.
- * Спільні для всіх трьох моделей виконання.
- */
 public final class ScoringRules {
 
     public static final int APPROVAL_THRESHOLD = 650;
@@ -15,9 +11,6 @@ public final class ScoringRules {
     private ScoringRules() {
     }
 
-    /**
-     * @param startNanos значення {@link System#nanoTime()} на початку обробки заявки
-     */
     public static ScoringVerdict verdict(CreditRequest request, List<RiskScore> scores, long startNanos) {
         if (scores.isEmpty()) {
             throw new IllegalArgumentException("At least one risk score is required");

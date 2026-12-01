@@ -34,8 +34,6 @@ class VirtualThreadScoringEngineTest {
                      new VirtualThreadScoringEngine(List.of(slow, broken), TestRequests.NO_BACKOFF)) {
             assertThrows(ScoringServiceException.class, () -> engine.evaluateRequest(TestRequests.valid()));
 
-            // close() executor'а заявки чекає завершення всіх задач, тож потік повільного агентства
-            // вже перерваний і завершений на момент виходу з evaluateRequest.
             Thread slowThread = slow.threads.peek();
             assertFalse(slowThread.isAlive(), "virtual thread leaked: " + slowThread);
         }
@@ -67,7 +65,6 @@ class VirtualThreadScoringEngineTest {
             long elapsedMs = (System.nanoTime() - start) / 1_000_000;
 
             assertEquals(10_000, approved.get());
-            // 30 000 блокуючих викликів по 200 мс: послідовно це 6 000 с, на віртуальних потоках — кілька секунд.
             assertTrue(elapsedMs < 10_000, "took " + elapsedMs + " ms");
             int extraPlatformThreads = threads.getPeakThreadCount() - platformBefore;
             assertTrue(extraPlatformThreads <= Runtime.getRuntime().availableProcessors() * 2 + 4,

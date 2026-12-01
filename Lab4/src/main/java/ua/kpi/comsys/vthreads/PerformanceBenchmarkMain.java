@@ -6,14 +6,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Навантажувальний бенчмарк трьох моделей виконання сервісу скорингу.
- *
- * <p>Для кожного підходу: розігрів (1 000 заявок) → замір (10 000 одночасних заявок) →
- * фіксація throughput, p50/p95/p99, піку платформних потоків ОС та використання heap.
- * Підходи виконуються послідовно в одній JVM; перед кожним заміром викликається GC
- * і скидається лічильник піку потоків.
- */
 public final class PerformanceBenchmarkMain {
 
     private static final ThreadMXBean THREADS = ManagementFactory.getThreadMXBean();
@@ -116,13 +108,6 @@ public final class PerformanceBenchmarkMain {
         System.out.printf("Speedup = throughput relative to %s.%n", results.getFirst().approach());
     }
 
-    /**
-     * Метрики одного підходу у фазі заміру.
-     *
-     * @param threadsBefore  живі платформні потоки перед заміром
-     * @param peakThreads    пік платформних потоків ({@link ThreadMXBean#getPeakThreadCount()})
-     * @param startedThreads скільки платформних потоків створено під час заміру
-     */
     record BenchmarkResult(String approach, LoadRunner.PhaseResult phase, int threadsBefore, int peakThreads,
                            long startedThreads, long heapBeforeMb, long heapAfterMb, long heapPeakMb) {
 

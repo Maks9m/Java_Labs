@@ -6,9 +6,6 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Передбачуване агентство для тестів: фіксований бал, затримка та кількість збоїв перед успіхом.
- */
 final class StubAgency implements CreditAgency {
 
     private final String name;
@@ -40,7 +37,6 @@ final class StubAgency implements CreditAgency {
         return new StubAgency(name, score, blacklisted, millis, failuresLeft.get());
     }
 
-    /** Перші {@code times} викликів завершуються {@link ConnectException}. */
     StubAgency failing(int times) {
         return new StubAgency(name, score, blacklisted, delayMs, times);
     }

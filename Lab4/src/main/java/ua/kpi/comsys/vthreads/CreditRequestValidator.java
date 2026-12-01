@@ -3,9 +3,6 @@ package ua.kpi.comsys.vthreads;
 import java.math.BigDecimal;
 import java.util.regex.Pattern;
 
-/**
- * Крок 1 обробки: перевірка {@link CreditRequest} за матрицею допустимих значень.
- */
 public final class CreditRequestValidator {
 
     public static final BigDecimal MIN_AMOUNT = new BigDecimal("1000.00");
@@ -13,15 +10,11 @@ public final class CreditRequestValidator {
     public static final int MIN_TERM_MONTHS = 1;
     public static final int MAX_TERM_MONTHS = 120;
 
-    /** Український ІПН: рівно 10 цифр (\d без UNICODE_CHARACTER_CLASS приймає лише ASCII 0-9). */
     private static final Pattern TAX_ID = Pattern.compile("\\d{10}");
 
     private CreditRequestValidator() {
     }
 
-    /**
-     * @throws IllegalArgumentException з описом першого порушеного правила
-     */
     public static void validate(CreditRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Credit request must not be null");

@@ -6,10 +6,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Періодично знімає використання heap і запам'ятовує максимум між викликами {@link #reset()}.
- * Працює на одному фоновому платформному потоці, однаковому для всіх підходів.
- */
 public final class HeapSampler implements AutoCloseable {
 
     private static final long BYTES_IN_MB = 1024 * 1024;
@@ -23,7 +19,6 @@ public final class HeapSampler implements AutoCloseable {
         scheduler.scheduleAtFixedRate(this::sample, 0, interval.toMillis(), TimeUnit.MILLISECONDS);
     }
 
-    /** Використана пам'ять за формулою з умови: (totalMemory - freeMemory) / (1024 * 1024). */
     public static long usedHeapMb() {
         return usedHeapBytes() / BYTES_IN_MB;
     }

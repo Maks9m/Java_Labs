@@ -3,10 +3,6 @@ package ua.kpi.comsys.vthreads;
 import java.io.IOException;
 import java.util.Objects;
 
-/**
- * Викликає агентство з повторними спробами за {@link RetryPolicy}.
- * Виконується в робочому потоці моделі (платформному або віртуальному).
- */
 final class ResilientAgencyClient {
 
     private final RetryPolicy policy;
@@ -15,10 +11,6 @@ final class ResilientAgencyClient {
         this.policy = Objects.requireNonNull(policy, "policy");
     }
 
-    /**
-     * @throws ScoringServiceException якщо всі спроби завершились I/O-збоєм
-     * @throws InterruptedException    якщо потік перервано (наприклад, при скасуванні заявки)
-     */
     RiskScore call(CreditAgency agency, CreditRequest request) throws InterruptedException {
         IOException lastFailure = null;
         for (int attempt = 1; attempt <= policy.maxAttempts(); attempt++) {

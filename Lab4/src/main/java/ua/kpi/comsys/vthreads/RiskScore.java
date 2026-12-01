@@ -1,12 +1,5 @@
 package ua.kpi.comsys.vthreads;
 
-/**
- * Оцінка ризику, яку повертає одне агентство.
- *
- * @param agencyName    назва агентства
- * @param score         кредитний рейтинг у межах [300, 850]
- * @param isBlacklisted чи знайдено позичальника у стоп-листі
- */
 public record RiskScore(
         String agencyName,
         int score,

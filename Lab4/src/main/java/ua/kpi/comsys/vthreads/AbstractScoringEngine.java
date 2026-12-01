@@ -13,14 +13,9 @@ import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Спільний сценарій скорингу: валідація → паралельне опитування агентств → вердикт.
- * Підкласи визначають лише модель виконання кроку 2 ({@link #collectScores}).
- */
 public abstract sealed class AbstractScoringEngine implements FinancialScoringEngine, AutoCloseable
         permits ThreadPoolScoringEngine, CompletableFutureScoringEngine, VirtualThreadScoringEngine {
 
-    /** Скільки чекати завершення задач, що вже виконуються, під час {@link #close()}. */
     protected static final Duration SHUTDOWN_TIMEOUT = Duration.ofSeconds(10);
 
     protected final List<CreditAgency> agencies;
@@ -35,7 +30,6 @@ public abstract sealed class AbstractScoringEngine implements FinancialScoringEn
         this.client = new ResilientAgencyClient(retryPolicy);
     }
 
-    /** Коротка назва моделі виконання для звітів. */
     public abstract String name();
 
     @Override
@@ -46,18 +40,11 @@ public abstract sealed class AbstractScoringEngine implements FinancialScoringEn
         return ScoringRules.verdict(request, scores, start);
     }
 
-    /** Крок 2: паралельно отримати оцінки від усіх агентств. */
     protected abstract List<RiskScore> collectScores(CreditRequest request);
 
-    /** Звільняє ресурси моделі. Після закриття нові заявки відхиляються з {@link IllegalStateException}. */
     @Override
     public abstract void close();
 
-    /**
-     * Подає виклик кожного агентства як окрему задачу в {@code executor} і чекає на всі результати.
-     * Результати забираються в порядку завершення, тож перший збій обриває очікування одразу;
-     * у {@code finally} решта задач скасовується з перериванням потоків, щоб не залишати їх висіти.
-     */
     protected final List<RiskScore> fetchInParallel(ExecutorService executor, CreditRequest request) {
         CompletionService<RiskScore> completion = new ExecutorCompletionService<>(executor);
         List<Future<RiskScore>> futures = new ArrayList<>(agencies.size());
@@ -82,7 +69,6 @@ public abstract sealed class AbstractScoringEngine implements FinancialScoringEn
         }
     }
 
-    /** Повертає виняток задачі як unchecked, не загортаючи вже зрозумілі для клієнта типи. */
     protected static RuntimeException unwrap(Throwable failure) {
         Throwable cause = failure;
         while ((cause instanceof CompletionException || cause instanceof ExecutionException)
@@ -98,7 +84,6 @@ public abstract sealed class AbstractScoringEngine implements FinancialScoringEn
         return new ScoringServiceException("Agency call failed", cause);
     }
 
-    /** Коректне завершення пулу: дочекатися поточних задач, а за тайм-аутом перервати їх. */
     protected static void shutdownGracefully(ExecutorService executor) {
         executor.shutdown();
         try {

@@ -37,7 +37,6 @@ class ThreadPoolScoringEngineTest {
                 }
             }
             long elapsedMs = (System.nanoTime() - start) / 1_000_000;
-            // 60 викликів по 100 мс на 10 потоках — щонайменше 6 «хвиль» по 100 мс.
             assertTrue(elapsedMs >= 550, "pool did not limit concurrency: " + elapsedMs + " ms");
         }
     }

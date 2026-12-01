@@ -6,14 +6,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Генератор навантаження: усі заявки подаються одночасно, кожна у власному віртуальному
- * потоці-клієнті, що блокується на {@link FinancialScoringEngine#evaluateRequest}.
- *
- * <p>Клієнти однакові для всіх трьох підходів, тож різниця в метриках походить
- * від моделі виконання всередині сервісу. Латентність — це повний час від подання
- * заявки до отримання вердикту, включно з очікуванням у черзі пулу.
- */
 public final class LoadRunner {
 
     private LoadRunner() {
@@ -48,21 +40,16 @@ public final class LoadRunner {
         return new PhaseResult(requests.size(), succeeded, approved.get(), failed.get(), elapsedNanos);
     }
 
-    /**
-     * @param sortedLatencyNanos латентності успішних заявок, відсортовані за зростанням
-     */
     public record PhaseResult(int requests, long[] sortedLatencyNanos, int approved, int failed, long elapsedNanos) {
 
         public double elapsedMs() {
             return elapsedNanos / 1_000_000.0;
         }
 
-        /** Пропускна здатність за всіма завершеними заявками (ops/sec). */
         public double throughput() {
             return requests / (elapsedNanos / 1_000_000_000.0);
         }
 
-        /** Перцентиль методом найближчого рангу, у мілісекундах. */
         public double percentileMs(double percentile) {
             if (sortedLatencyNanos.length == 0) {
                 return Double.NaN;
