@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -18,17 +19,26 @@ class CompletableFutureScoringEngineTest {
 
     @Test
     void asyncEvaluationDoesNotBlockCaller() throws Exception {
-        List<CreditAgency> agencies = List.of(
-                StubAgency.scoring("A", 700).withDelay(300),
-                StubAgency.scoring("B", 700).withDelay(300),
-                StubAgency.scoring("C", 700).withDelay(300));
-        try (CompletableFutureScoringEngine engine = new CompletableFutureScoringEngine(agencies)) {
-            long start = System.nanoTime();
-            CompletableFuture<ScoringVerdict> future = engine.evaluateRequestAsync(TestRequests.valid());
-            long submitMs = (System.nanoTime() - start) / 1_000_000;
+        // Агентство відповідає лише після відкриття «засувки», тож якби evaluateRequestAsync
+        // чекав на результат, тест зависнув би, а не просто сповільнився.
+        CountDownLatch release = new CountDownLatch(1);
+        CreditAgency gated = new CreditAgency() {
+            @Override
+            public String name() {
+                return "Gated";
+            }
 
-            assertTrue(submitMs < 100, "evaluateRequestAsync blocked for " + submitMs + " ms");
+            @Override
+            public RiskScore assess(CreditRequest request) throws InterruptedException {
+                release.await();
+                return new RiskScore(name(), 700, false);
+            }
+        };
+        try (CompletableFutureScoringEngine engine = new CompletableFutureScoringEngine(List.of(gated))) {
+            CompletableFuture<ScoringVerdict> future = engine.evaluateRequestAsync(TestRequests.valid());
+
             assertFalse(future.isDone());
+            release.countDown();
             ScoringVerdict verdict = future.get();
             assertEquals(700, verdict.finalScore());
             assertTrue(verdict.approved());

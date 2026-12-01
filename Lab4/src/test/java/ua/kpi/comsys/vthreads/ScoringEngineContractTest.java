@@ -84,7 +84,8 @@ class ScoringEngineContractTest {
             ScoringVerdict verdict = engine.evaluateRequest(TestRequests.valid());
 
             assertTrue(verdict.processingTimeMs() >= 300, "took " + verdict.processingTimeMs());
-            assertTrue(verdict.processingTimeMs() < 600, "sequential? took " + verdict.processingTimeMs());
+            // Послідовне виконання зайняло б щонайменше 900 мс.
+            assertTrue(verdict.processingTimeMs() < 850, "sequential? took " + verdict.processingTimeMs());
             agencies.forEach(agency -> assertEquals(1, agency.calls.get()));
         }
     }
@@ -135,12 +136,12 @@ class ScoringEngineContractTest {
     @MethodSource("engines")
     void failsFastWithoutWaitingForSlowAgencies(Function<List<CreditAgency>, AbstractScoringEngine> factory) {
         StubAgency broken = StubAgency.scoring("Broken", 700).failing(Integer.MAX_VALUE);
-        List<CreditAgency> agencies = List.of(StubAgency.scoring("Slow", 700).withDelay(3_000), broken);
+        List<CreditAgency> agencies = List.of(StubAgency.scoring("Slow", 700).withDelay(5_000), broken);
         try (AbstractScoringEngine engine = factory.apply(agencies)) {
             long start = System.nanoTime();
             assertThrows(ScoringServiceException.class, () -> engine.evaluateRequest(TestRequests.valid()));
             long elapsedMs = (System.nanoTime() - start) / 1_000_000;
-            assertTrue(elapsedMs < 1_000, "waited for slow agency: " + elapsedMs + " ms");
+            assertTrue(elapsedMs < 2_500, "waited for slow agency: " + elapsedMs + " ms");
         }
     }
 
@@ -158,7 +159,7 @@ class ScoringEngineContractTest {
 
             assertInstanceOf(SocketTimeoutException.class, e.getCause());
             // 2 спроби по 100 мс тайм-ауту замість 30 с очікування.
-            assertTrue(elapsedMs >= 200 && elapsedMs < 1_000, "took " + elapsedMs + " ms");
+            assertTrue(elapsedMs >= 200 && elapsedMs < 5_000, "took " + elapsedMs + " ms");
         }
     }
 

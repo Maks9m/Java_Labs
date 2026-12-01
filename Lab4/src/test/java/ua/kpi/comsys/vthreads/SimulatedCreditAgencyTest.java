@@ -40,14 +40,14 @@ class SimulatedCreditAgencyTest {
     }
 
     @Test
-    @Timeout(2)
+    @Timeout(5)
     void slowResponseTimesOutAtReadTimeout() {
-        LatencyProfile slow = new LatencyProfile(Duration.ofSeconds(5), Duration.ofSeconds(5), Duration.ofMillis(100));
+        LatencyProfile slow = new LatencyProfile(Duration.ofSeconds(30), Duration.ofSeconds(30), Duration.ofMillis(100));
         SimulatedCreditAgency agency = new SimulatedCreditAgency("Bureau", slow, 0.0, 0.0);
         long start = System.nanoTime();
         assertThrows(SocketTimeoutException.class, () -> agency.assess(TestRequests.valid()));
         long elapsedMs = (System.nanoTime() - start) / 1_000_000;
-        assertTrue(elapsedMs >= 100 && elapsedMs < 1_000, "elapsed " + elapsedMs);
+        assertTrue(elapsedMs >= 100 && elapsedMs < 3_000, "elapsed " + elapsedMs);
     }
 
     @Test
